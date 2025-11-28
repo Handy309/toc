@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOC Project Presentation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* === إعدادات عامة === */
+        :root {
+            --primary: #1e3c72;   
+            --accent: #4CAF50;    
+            --text: #333333;      
+            --bg: #ffffff;        
+            --light-gray: #f8f9fa;
+            --discord: #5865F2; /* لون ديسكورد الرسمي */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            overflow: hidden; 
+        }
+
+        /* === خلفية ديكورية === */
+        .decoration-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #1e3c72, #2a5298);
+            opacity: 0.05;
+            z-index: -1;
+        }
+        .c1 { width: 600px; height: 600px; top: -200px; right: -200px; }
+        .c2 { width: 400px; height: 400px; bottom: -100px; left: -100px; }
+
+        /* === حاوية الشرائح === */
+        .slides-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease-in-out;
+            pointer-events: none;
+            background: transparent;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+            z-index: 10;
+        }
+
+        /* === النصوص === */
+        h1 {
+            font-size: 3.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 2rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        h2::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--accent);
+            margin: 10px auto 0;
+            border-radius: 2px;
+        }
+
+        p, li {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #555;
+            max-width: 900px;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        /* === القوائم === */
+        ul {
+            list-style: none;
+            text-align: left;
+            display: inline-block;
+        }
+
+        li {
+            margin-bottom: 1rem;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        li::before {
+            content: "\f00c"; 
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+        }
+
+        /* === الكروت === */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            width: 100%;
+            max-width: 1100px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border-top: 4px solid var(--primary);
+            transition: transform 0.3s;
+            text-align: left;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card p {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        /* === التحكم === */
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn:hover {
+            background: #152b52;
+            transform: scale(1.1);
+        }
+
+        /* === شريط التقدم === */
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 5px;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* === شارات === */
+        .badge {
+            display: inline-block;
+            padding: 8px 15px;
+            margin: 5px;
+            background: #eef2f7;
+            color: var(--primary);
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: 1px solid #dce4ec;
+        }
+        .badge i { margin-right: 5px; }
+
+        /* === ستايل الصورة الجديدة (Discord & Challenges) === */
+        .image-box-container {
+            width: 90%;
+            max-width: 900px;
+            margin: 20px auto;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+            background: #fff;
+            padding: 10px;
+            border: 1px solid #eee;
+        }
+        
+        .image-box-container:hover {
+            transform: scale(1.02);
+        }
+
+        .image-box-container img {
+            width: 100%;
+            display: block;
+            border-radius: 10px;
+        }
+
+        .discord-box {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: #f6f6f6;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid var(--discord);
+            margin-top: 30px;
+            width: 100%;
+            max-width: 900px;
+            text-align: left;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .discord-box img {
+            width: 120px;
+            border-radius: 10px;
+        }
+        .discord-text h3 {
+            color: var(--discord);
+            margin: 0 0 5px 0;
+            font-size: 1.4rem;
+        }
+        .discord-text p {
+            margin: 0;
+            font-size: 1rem;
+            color: #555;
+        }
+
+        /* === مقارنة قبل وبعد === */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 90%;
+            max-width: 1000px;
+            margin-top: 20px;
+        }
+        .comparison-item {
+            text-align: center;
+        }
+        .comparison-label {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .label-before { color: #e53935; }
+        .label-after { color: #4CAF50; }
+
+    </style>
+</head>
+<body>
+
+    <div class="decoration-circle c1"></div>
+    <div class="decoration-circle c2"></div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slides-container">
+
+        <!-- Slide 1: Title -->
+        <div class="slide active" id="slide-1">
+            <h1>TOC Search Parser Pro</h1>
+            <p class="subtitle">A Practical Application of Automata Theory</p>
+            <div style="margin-top: 40px; border-top: 1px solid #eee; padding-top: 20px;">
+                <p style="font-weight: bold; color: var(--primary);">Team Members:</p>
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 10px;">
+                    <span class="badge">Ahmed Ashraf</span>
+                    <span class="badge">Marwan Wagdy</span>
+                    <span class="badge">Mohamed Magdy</span>
+                    <span class="badge">Mohamed Salah</span>
+                    <span class="badge">Mohamed Hamdy</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Intro -->
+        <div class="slide" id="slide-2">
+            <h2>Why This Project?</h2>
+            <p class="subtitle">Bridging the gap between Theory and Application</p>
+            <div class="grid">
+                <div class="card">
+                    <h3><i class="fas fa-brain"></i> The Problem</h3>
+                    <p>Usually, searching is treated as a "Black Box". We use libraries without understanding the underlying mechanics of Automata.</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-lightbulb"></i> The Solution</h3>
+                    <p>Building a "White Box" search engine that visualizes how Regex and DFA work internally to parse text.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Features -->
+        <div class="slide" id="slide-3">
+            <h2>What Does It Do?</h2>
+            <div class="grid" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="card" style="border-top-color: #e91e63;">
+                    <h3><i class="fas fa-file-pdf"></i> PDF Parsing</h3>
+                    <p>Extracts text content from uploaded PDF documents efficiently.</p>
+                </div>
+                <div class="card" style="border-top-color: #9c27b0;">
+                    <h3><i class="fas fa-search"></i> Dual Search</h3>
+                    <p>Supports both Standard <strong>Regex</strong> and Custom <strong>Dynamic DFA</strong>.</p>
+                </div>
+                <div class="card" style="border-top-color: #ff9800;">
+                    <h3><i class="fas fa-project-diagram"></i> Visualization</h3>
+                    <p>Draws the Automaton diagram (States & Transitions) in real-time.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Regex & Discord -->
+        <div class="slide" id="slide-4">
+            <h2>1. Regular Expressions (Type-3)</h2>
+            <p>The industry standard for general pattern matching.</p>
+            
+            <div class="grid" style="margin-top: 10px;">
+                <div class="card">
+                    <h3><i class="fas fa-cogs"></i> Mechanism</h3>
+                    <p>Pattern &rarr; NFA &rarr; DFA.</p>
+                    <p>Computers require determinism for $O(n)$ speed.</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-at"></i> Use Cases</h3>
+                    <p>Emails, Phones, Dates, Spam Filters.</p>
+                </div>
+            </div>
+
+            <!-- Discord Section with Image Placeholder -->
+            <div class="discord-box">
+                <!-- صورة توضيحية لديسكورد -->
+                <img src="discord-logo-icon-editorial-free-vector.jpg" alt="Discord Logo">
+                <div class="discord-text">
+                    <h3><i class="fab fa-discord"></i> Real World Example: Discord</h3>
+                    <p>Did you know? <strong>Discord's AutoMod</strong> uses <strong>Regex</strong> to automatically filter bad words, spam links, and invites in millions of servers every second.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Dynamic DFA -->
+        <div class="slide" id="slide-5">
+            <h2>2. Dynamic DFA <span style="font-size: 0.5em; background: var(--accent); color: white; padding: 5px 10px; border-radius: 10px; vertical-align: middle;">Core Innovation</span></h2>
+            <p>We built a <strong>DFA Generator</strong> that works at Runtime.</p>
+            
+            <div class="grid">
+                <div class="card">
+                    <h3><i class="fas fa-keyboard"></i> Input</h3>
+                    <p>User types <strong>ANY</strong> word (e.g., "Computer").</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-cogs"></i> Logic</h3>
+                    <p>System builds States ($Q$) and Transitions ($\delta$) dynamically.</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-history"></i> Smart Backtracking</h3>
+                    <p>Uses <strong>KMP Algorithm</strong> logic to handle mismatches without resetting to start.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Tech Stack -->
+        <div class="slide" id="slide-6">
+            <h2>Technology Stack</h2>
+            <p>Modern tools powering the application.</p>
+            <div style="margin-top: 40px; display: flex; flex-wrap: wrap; justify-content: center; gap: 15px;">
+                <div class="badge" style="font-size: 1.2rem; padding: 15px 25px;"><i class="fab fa-python"></i> Python Flask</div>
+                <div class="badge" style="font-size: 1.2rem; padding: 15px 25px;"><i class="fab fa-html5"></i> HTML5 & CSS3</div>
+                <div class="badge" style="font-size: 1.2rem; padding: 15px 25px;"><i class="fab fa-js"></i> JavaScript</div>
+                <div class="badge" style="font-size: 1.2rem; padding: 15px 25px;"><i class="fas fa-file-pdf"></i> PDFPlumber</div>
+                <div class="badge" style="font-size: 1.2rem; padding: 15px 25px;"><i class="fas fa-project-diagram"></i> Vis.js</div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Challenges & Solutions (Before/After) -->
+        <div class="slide" id="slide-7">
+            <h2>Challenges: Visualization Chaos</h2>
+            <p>Problem: Standard graph drawing for long words creates "Spaghetti Code".</p>
+            
+            <div class="comparison-grid">
+                <div class="comparison-item">
+                    <span class="comparison-label label-before">Before (Chaos)</span>
+                    <div class="image-box-container">
+                        <!-- صورة المشكلة -->
+                        <img src="./wrong.png" alt="Before Problem">
+                    </div>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label label-after">After (Hierarchical)</span>
+                    <div class="image-box-container">
+                        <!-- صورة الحل -->
+                        <img src="./right.png" alt="After Solution">
+                    </div>
+                </div>
+            </div>
+            
+            <p style="margin-top: 20px; font-size: 1rem;"><strong>Solution:</strong> We implemented a custom <strong>Hierarchical Layout</strong> algorithm with <strong>curved edges</strong> to separate forward and backward transitions clearly.</p>
+        </div>
+
+        <!-- Slide 8: Other Challenges -->
+        <div class="slide" id="slide-8">
+            <h2>Other Challenges</h2>
+            <div class="grid" style="text-align: left;">
+                <div class="card">
+                    <h3 style="color: #e53935;"><i class="fas fa-exclamation-triangle"></i> Security & IDM</h3>
+                    <p>Browser security blocks local PDF file access, and IDM interferes with downloads.</p>
+                    <hr style="border: 0; border-top: 1px solid #eee; margin: 10px 0;">
+                    <h3 style="color: var(--accent);"><i class="fas fa-check"></i> Solution</h3>
+                    <p>Implemented a <strong>Base64 Stream</strong> via JSON API to render PDF directly in Canvas.</p>
+                </div>
+                <div class="card">
+                    <h3 style="color: #e53935;"><i class="fas fa-exclamation-triangle"></i> Unwanted UI Elements</h3>
+                    <p>Vis.js library forcing configuration panels on the UI.</p>
+                    <hr style="border: 0; border-top: 1px solid #eee; margin: 10px 0;">
+                    <h3 style="color: var(--accent);"><i class="fas fa-check"></i> Solution</h3>
+                    <p>Implemented a robust <strong>DOM Observer</strong> to detect and remove unwanted elements in real-time.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Conclusion -->
+        <div class="slide" id="slide-9">
+            <h1>Conclusion</h1>
+            <p style="font-size: 1.5rem; margin: 20px 0;">
+                "Automata Theory is the backbone of modern computing, from Compilers to Search Engines."
+            </p>
+            <h2 style="margin-top: 50px; color: var(--accent);">Thank You!</h2>
+            <p>Any Questions?</p>
+        </div>
+
+    </div>
+
+    <div class="controls">
+        <button class="btn" id="prevBtn"><i class="fas fa-chevron-left"></i></button>
+        <button class="btn" id="nextBtn"><i class="fas fa-chevron-right"></i></button>
+    </div>
+
+    <script>
+        // === Presentation Logic ===
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        let currentSlide = 0;
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                }
+            });
+            // Update progress bar
+            const progress = ((currentSlide + 1) / slides.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        // Event Listeners
+        document.getElementById('nextBtn').addEventListener('click', nextSlide);
+        document.getElementById('prevBtn').addEventListener('click', prevSlide);
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                prevSlide();
+            }
+        });
+
+        // Initialize
+        updateSlide();
+    </script>
+</body>
+</html>
